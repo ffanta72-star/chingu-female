@@ -8,16 +8,37 @@
 :root{--navy:#0b1630;--gold:#d4af6a;--ink:#eef1f8;--mute:#8b97b3;--line:#1e2c50;--track:#243356}
 *{box-sizing:border-box}
 body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.45 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
-.wrap{max-width:430px;margin:0 auto;padding:28px 28px 132px}
-h1{margin:0 0 18px;font-size:22px;font-weight:600;letter-spacing:-.03em;color:#fff}
-.row{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;row-gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.wrap{max-width:430px;margin:0 auto;padding:28px 22px 148px}
+h1{margin:0 0 6px;font-size:22px;font-weight:600;letter-spacing:-.03em;color:#fff}
+.lead{margin:0 0 16px;color:var(--mute);font-size:14px;line-height:1.6}
+.counter{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+.left{font-size:18px;font-weight:600;color:var(--gold)}
+.hint{margin:0;min-height:18px;font-size:13px;color:var(--gold)}
+.bar{display:flex;height:6px;border-radius:99px;background:var(--track);overflow:hidden;margin:0 0 18px}
+.bar i{display:block;height:100%;padding:0;margin:0}
+.bar i[data-b="intimacy"]{background:#e8c98a}
+.bar i[data-b="values"]{background:#c9a15a}
+.bar i[data-b="heart"]{background:#a87a4a}
+.bar i[data-b="style"]{background:#d4af6a}
+.bar i[data-b="life"]{background:#8e6a38}
+.bar i[data-b="look"]{background:#f0d9a4}
+.bar i[data-b="fun"]{background:#b8894c}
+.migrate{margin:0 0 16px;padding:12px 14px;border:1px solid var(--gold);border-radius:12px;color:#eef1f8;font-size:14px;line-height:1.55;background:#121c36}
+.row{padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.row-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px}
 .name{font-weight:500;font-size:16px;min-width:0}
-.lab{font-size:13px;color:var(--gold);text-align:right}
-.dots{grid-column:1/-1;display:flex;justify-content:space-between;max-width:220px}
-.dots button{width:44px;height:32px;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}
-.dots button i{display:block;width:12px;height:12px;border-radius:50%;border:1.5px solid #5a6a90;background:transparent}
-.dots button.on i{background:var(--gold);border-color:var(--gold)}
-.consent{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pct{font-size:14px;color:var(--gold);font-variant-numeric:tabular-nums;flex:none}
+.hearts{display:flex;align-items:center;gap:2px;margin-top:6px}
+.hearts button.slot{flex:1;height:48px;min-width:0;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;color:#5a6a90}
+.hearts button.slot i{display:block;width:20px;height:18px;background:currentColor;
+  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21S3 13.9 3 8.5A4.5 4.5 0 0 1 12 6.5 4.5 4.5 0 0 1 21 8.5C21 13.9 12 21 12 21z'/></svg>") center/contain no-repeat;
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21S3 13.9 3 8.5A4.5 4.5 0 0 1 12 6.5 4.5 4.5 0 0 1 21 8.5C21 13.9 12 21 12 21z'/></svg>") center/contain no-repeat;
+  opacity:.42}
+.hearts button.slot.on{color:var(--gold)}
+.hearts button.slot.on i{opacity:1}
+.minus{flex:none;width:48px;height:48px;border:1px solid #3a4a70;background:transparent;color:var(--ink);border-radius:12px;font:inherit;font-size:22px;cursor:pointer;line-height:1}
+.minus:disabled{opacity:.3;cursor:default}
+.consent{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
 .consent span{font-size:13px;color:var(--mute)}
 .off{border:0;background:transparent;color:var(--mute);font:inherit;font-size:12px;padding:0 0 0 8px;cursor:pointer;font-weight:400}
 .sw{width:44px;height:26px;border:0;border-radius:13px;background:var(--track);padding:0;cursor:pointer;position:relative;flex:none}
@@ -26,13 +47,16 @@ h1{margin:0 0 18px;font-size:22px;font-weight:600;letter-spacing:-.03em;color:#f
 .sw[aria-checked="true"] i{left:21px}
 h2{margin:22px 0 10px;font-size:13px;font-weight:500;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid #3a4a70;background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+.chip{border:1px solid #3a4a70;background:transparent;color:var(--ink);border-radius:999px;padding:10px 14px;font:inherit;font-size:13px;cursor:pointer;min-height:44px}
 .chip.on{border-color:var(--gold);background:var(--gold);color:#17120a}
 .chip:disabled{opacity:.35;cursor:not-allowed}
-.bottom{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--navy) 28%);padding:18px 28px calc(14px + env(safe-area-inset-bottom))}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--navy) 28%);padding:18px 22px calc(14px + env(safe-area-inset-bottom))}
 .bottom div{max-width:430px;margin:0 auto}
-.save{width:100%;padding:14px;border:0;border-radius:12px;background:var(--gold);color:#17120a;font:inherit;font-weight:650;font-size:16px;cursor:pointer}
+.save{width:100%;padding:14px;border:0;border-radius:12px;background:var(--gold);color:#17120a;font:inherit;font-weight:650;font-size:16px;cursor:pointer;min-height:52px}
+.save:disabled{opacity:.4;cursor:not-allowed}
 .saved{color:var(--gold);font-size:13px;text-align:center;margin:6px 0 0;min-height:16px}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.shake{animation:shake .35s}
 .back{display:inline-block;margin:0 0 14px;color:var(--gold);font-size:14px;text-decoration:none}.intro{margin:0 0 14px;color:var(--mute);font-size:14px;line-height:1.6}
 </style>
 </head>
@@ -40,58 +64,100 @@ h2{margin:22px 0 10px;font-size:13px;font-weight:500;color:var(--mute)}
 <div class="wrap">
   <a href="index.html" class="back" id="back">← 카드로 돌아가기</a>
   <h1>무엇이 중요한가요?</h1>
-  <p class="intro" id="intro">카드를 펼치기 전에, 짝을 찾을 때 무엇이 중요한지 먼저 골라 주세요. 언제든 다시 바꿀 수 있어요.</p>
+  <p class="intro" id="intro">카드를 펼치기 전에, 하트 10개를 나눠 주세요. 한 개가 10%예요. 언제든 다시 바꿀 수 있어요.</p>
+  <p class="lead">하트 10개를 나눠 주세요. 한 개가 10%예요.</p>
+  <div id="migrate" class="migrate" hidden>이전에 고른 중요도를 하트 10개로 옮겨 봤어요. 확인하고 저장해 주세요.</div>
+  <div class="counter">
+    <p class="left" id="left">남은 하트 10개</p>
+  </div>
+  <p class="hint" id="hint"></p>
+  <div class="bar" id="bar" aria-hidden="true"></div>
   <div id="bundles"></div>
   <h2>절대 안 되는 것</h2>
   <div class="chips" id="abs"></div>
 </div>
 <div class="bottom"><div>
-  <button type="button" class="save" id="save">저장하기</button>
+  <button type="button" class="save" id="save" disabled>저장하고 카드 펼치기</button>
   <p class="saved" id="saved"></p>
 </div></div>
 <script src="weights.js"></script>
 <script>
 (function(){
   var W=window.Weights;
-  var DOTS=['none','low','high','top'];
   var CHIP={child:'자녀',smoking:'흡연',contraception:'피임',marriage:'결혼',religion:'종교',boundary:'관계의 경계'};
-  var S;
-  try{S=W.load()}catch(e){S=W.defaultSettings()}
+  var state=W.loadState();
+  var S=state.settings;
+  var pending=state.pendingMigration;
   var $=function(id){return document.getElementById(id)};
-  function apply(r){if(!r.error)S=r.settings;render()}
+  function apply(r, blocked){
+    if(r.error){
+      if(blocked) nudge();
+      return;
+    }
+    S=r.settings; render();
+  }
+  function nudge(){
+    var el=$('left');
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    $('hint').textContent='하트를 다 나누었어요. 다른 묶음에서 빼서 옮겨 보세요.';
+  }
   function render(){
+    var left=W.remaining(S);
+    $('left').textContent='남은 하트 '+left+'개';
+    if(left>0) $('hint').textContent='';
+    $('migrate').hidden=!pending;
+    var bar=$('bar'); bar.innerHTML='';
+    W.BUNDLES.forEach(function(b){
+      var n=S.hearts[b.id]||0; if(!n) return;
+      var i=document.createElement('i'); i.setAttribute('data-b',b.id); i.style.width=(n*10)+'%';
+      bar.appendChild(i);
+    });
     $('bundles').innerHTML='';
     W.BUNDLES.forEach(function(b){
-      var row=document.createElement('div');row.className='row';row.id='row-'+b.id;
-      var name=document.createElement('span');name.className='name';name.textContent=b.name;
-      row.appendChild(name);
+      var row=document.createElement('div'); row.className='row'; row.id='row-'+b.id;
+      var top=document.createElement('div'); top.className='row-top';
+      var name=document.createElement('span'); name.className='name'; name.textContent=b.name;
+      top.appendChild(name);
       if(b.adult&&!S.intimacy_match_consent){
-        var c=document.createElement('div');c.className='consent';
-        var t=document.createElement('span');t.textContent='동의하고 켜기';
-        var sw=document.createElement('button');sw.type='button';sw.className='sw';sw.id='consent';
-        sw.setAttribute('role','switch');sw.setAttribute('aria-checked','false');sw.setAttribute('aria-label','성적 취향 매칭 동의하고 켜기');
+        var c=document.createElement('div'); c.className='consent';
+        var t=document.createElement('span'); t.textContent='동의하고 켜기';
+        var sw=document.createElement('button'); sw.type='button'; sw.className='sw'; sw.id='consent';
+        sw.setAttribute('role','switch'); sw.setAttribute('aria-checked','false'); sw.setAttribute('aria-label','성적 취향 매칭 동의하고 켜기');
         sw.innerHTML='<i></i>';
-        sw.onclick=function(){apply(W.setConsent(S,true,new Date().toISOString()))};
-        c.appendChild(t);c.appendChild(sw);row.appendChild(c);
+        sw.onclick=function(){apply(W.setConsent(S,true))};
+        c.appendChild(t); c.appendChild(sw);
+        row.appendChild(top); row.appendChild(c);
       }else{
-        var lab=document.createElement('span');lab.className='lab';lab.id='lab-'+b.id;
-        lab.textContent=W.LEVEL_LABEL[S.levels[b.id]];
-        var dots=document.createElement('div');dots.className='dots';
-        DOTS.forEach(function(id){
-          var x=document.createElement('button');x.type='button';
-          x.setAttribute('data-bundle',b.id);x.setAttribute('data-level',id);
-          x.setAttribute('aria-label',W.LEVEL_LABEL[id]);
-          x.className=S.levels[b.id]===id?'on':'';x.innerHTML='<i></i>';
-          x.onclick=function(){apply(W.setLevel(S,b.id,id))};
-          dots.appendChild(x);
-        });
+        var pct=document.createElement('span'); pct.className='pct'; pct.id='pct-'+b.id;
+        pct.textContent=((S.hearts[b.id]||0)*10)+'%';
+        top.appendChild(pct);
         if(b.adult){
-          var off=document.createElement('button');off.type='button';off.className='off';off.id='consent';
-          off.textContent='동의 끄기';off.setAttribute('aria-label','성적 취향 매칭 동의 끄기');
-          off.onclick=function(){apply(W.setConsent(S,false));$('saved').textContent='';};
+          var off=document.createElement('button'); off.type='button'; off.className='off'; off.id='consent';
+          off.textContent='동의 끄기'; off.setAttribute('aria-label','성적 취향 매칭 동의 끄기');
+          off.onclick=function(){apply(W.setConsent(S,false)); $('saved').textContent='';};
           name.appendChild(off);
         }
-        row.appendChild(lab);row.appendChild(dots);
+        var hearts=document.createElement('div'); hearts.className='hearts'; hearts.setAttribute('data-bundle',b.id);
+        for(var i=0;i<10;i++){
+          var x=document.createElement('button'); x.type='button';
+          x.className='slot'+(i<(S.hearts[b.id]||0)?' on':'');
+          x.setAttribute('data-bundle',b.id); x.setAttribute('data-i',String(i));
+          x.setAttribute('aria-label', b.name+' 하트 '+(i+1));
+          x.innerHTML='<i></i>';
+          (function(filled){
+            x.onclick=function(){
+              if(filled) apply(W.removeHeart(S,b.id));
+              else apply(W.addHeart(S,b.id), true);
+            };
+          })(i<(S.hearts[b.id]||0));
+          hearts.appendChild(x);
+        }
+        var minus=document.createElement('button'); minus.type='button'; minus.className='minus';
+        minus.setAttribute('data-minus',b.id); minus.setAttribute('aria-label',b.name+' 하트 하나 빼기');
+        minus.textContent='−'; minus.disabled=!(S.hearts[b.id]>0);
+        minus.onclick=function(){apply(W.removeHeart(S,b.id))};
+        hearts.appendChild(minus);
+        row.appendChild(top); row.appendChild(hearts);
       }
       $('bundles').appendChild(row);
     });
@@ -99,28 +165,31 @@ h2{margin:22px 0 10px;font-size:13px;font-weight:500;color:var(--mute)}
     W.DEALBREAKERS.forEach(function(d){
       var off=d.adult&&!S.intimacy_match_consent;
       var on=S.absolute_dealbreakers.indexOf(d.id)>=0;
-      var x=document.createElement('button');x.type='button';
-      x.className='chip'+(on?' on':'');x.id='chip-'+d.id;x.setAttribute('data-id',d.id);
-      x.textContent=CHIP[d.id];x.disabled=off;
+      var x=document.createElement('button'); x.type='button';
+      x.className='chip'+(on?' on':''); x.id='chip-'+d.id; x.setAttribute('data-id',d.id);
+      x.textContent=CHIP[d.id]; x.disabled=off;
       x.onclick=function(){if(!x.disabled)apply(W.setAbsolute(S,d.id,!on))};
       $('abs').appendChild(x);
     });
+    $('save').disabled=!W.isComplete(S);
   }
   $('save').onclick=function(){
-    try{W.save(S);$('saved').textContent='저장했어요.'}
-    catch(e){$('saved').textContent='저장하지 못했어요.'}
+    if(!W.isComplete(S)) return;
+    try{W.save(S); pending=false; $('saved').textContent='저장했어요.'; render();}
+    catch(e){$('saved').textContent='저장하지 못했어요.';}
   };
   render();
 })();
 </script>
 <script>
 (function(){
-  var first=false; try{first=!localStorage.getItem('chingu-priority-v2')}catch(e){}
+  var first=false; try{first=!localStorage.getItem('chingu-priority-v3')}catch(e){}
+  var lead=document.querySelector('.lead');
   if(!first){var i=document.getElementById('intro'); if(i) i.style.display='none';}
-  else {var b=document.getElementById('back'); if(b) b.style.display='none';}
+  else {var b=document.getElementById('back'); if(b) b.style.display='none'; if(lead) lead.style.display='none';}
   document.getElementById('save').textContent=first?'저장하고 카드 펼치기':'저장하고 카드로 돌아가기';
   document.getElementById('save').addEventListener('click',function(){
-    setTimeout(function(){ try{ if(localStorage.getItem('chingu-priority-v2')) location.href='index.html'; }catch(e){} },600);
+    setTimeout(function(){ try{ if(localStorage.getItem('chingu-priority-v3')) location.href='index.html'; }catch(e){} },800);
   });
 })();
 </script>

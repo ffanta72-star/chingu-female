@@ -300,12 +300,29 @@ function lookNote() {
 }
 
 /* ---------- 결과 리딩: 모든 답 + 우선순위 7묶음으로 만드는 성격·취향 설명 (규칙 기반, 외부 호출 없음) ---------- */
-const PRIO_KEY = 'chingu-priority-v2';
+const PRIO_KEY = 'chingu-priority-v3';
 const BUNDLE_NAME = { intimacy: '성적 취향', values: '가치관·결혼·돈', heart: '마음·애착', style: '연애 스타일',
   life: '생활 습관', look: '외모·성격', fun: '즐거움·활동' };
-const LEVEL_RANK = { top: 3, high: 2, low: 1, none: 0 };
 function loadPrio() {
-  try { const p = JSON.parse(localStorage.getItem(PRIO_KEY) || 'null'); return (p && p.levels) ? p : null; } catch (e) { return null; }
+  try { const p = JSON.parse(localStorage.getItem(PRIO_KEY) || 'null'); return (p && p.hearts) ? p : null; } catch (e) { return null; }
+}
+function prioKeys(prio) {
+  const h = (prio && prio.hearts) || {};
+  return Object.keys(h).filter(k => k !== 'intimacy' || prio.intimacy_match_consent);
+}
+function heartOf(prio, id) { return (prio && prio.hearts && prio.hearts[id]) || 0; }
+function topHeartGroups(prio) {
+  const keys = prioKeys(prio);
+  const max = Math.max(0, ...keys.map(k => heartOf(prio, k)));
+  if (max <= 0) return [];
+  return keys.filter(k => heartOf(prio, k) === max).map(k => BUNDLE_NAME[k]).filter(Boolean);
+}
+function zeroHeartGroups(prio) {
+  return prioKeys(prio).filter(k => heartOf(prio, k) === 0).map(k => BUNDLE_NAME[k]).filter(Boolean);
+}
+function maxHearts(prio) {
+  const keys = prioKeys(prio);
+  return keys.length ? Math.max(0, ...keys.map(k => heartOf(prio, k))) : 0;
 }
 // 카드 → 그 사람을 꾸미는 말(관형형). 좋아요한 카드에서만 씀.
 const TRAIT = {
@@ -683,10 +700,10 @@ function partnerText(st, prio) {
   if (fit.length) out.push('당신의 답으로 보면 ' + fit.slice(0, 3).join(', ') + '이 잘 맞아요.');
   if (noP.length) out.push('반대로 ' + withJosa(noP, '은는') + ' 맞지 않는다고 분명히 답했죠.');
   if (prio) {
-    const top = Object.keys(prio.levels).filter(k => prio.levels[k] === 'top').map(k => BUNDLE_NAME[k]).filter(Boolean);
-    const none = Object.keys(prio.levels).filter(k => prio.levels[k] === 'none').map(k => BUNDLE_NAME[k]).filter(Boolean);
-    if (top.length) out.push('‘가장 중요함’으로 고른 ' + top.join(', ') + josa(top[top.length - 1], '이가') + ' 잘 맞는 사람을 먼저 찾을게요.');
-    if (none.length) out.push(none.join(', ') + josa(none[none.length - 1], '은는') + ' 덜 따질게요.');
+    const top = topHeartGroups(prio);
+    const none = zeroHeartGroups(prio);
+    if (top.length) out.push('하트를 가장 많이 준 ' + top.join(', ') + josa(top[top.length - 1], '이가') + ' 잘 맞는 사람을 먼저 찾을게요.');
+    if (none.length && none.length < prioKeys(prio).length) out.push(none.join(', ') + josa(none[none.length - 1], '은는') + ' 덜 따질게요.');
     const db = (prio.absolute_dealbreakers || []).map(id => ({ child: '자녀 계획', smoking: '흡연', contraception: '피임', marriage: '결혼 생각', religion: '종교', boundary: '관계의 경계' }[id])).filter(Boolean);
     if (db.length) out.push('절대 안 된다고 한 ' + db.join(', ') + josa(db[db.length - 1], '은는') + ' 처음부터 걸러 드려요.');
   }
@@ -695,12 +712,13 @@ function partnerText(st, prio) {
 }
 function prioLine(prio) {
   if (!prio) return '';
-  const lv = prio.levels, keys = Object.keys(lv).filter(k => k !== 'intimacy' || prio.intimacy_match_consent);
-  const top = keys.filter(k => lv[k] === 'top').map(k => BUNDLE_NAME[k]).filter(Boolean);
-  if (top.length && top.length < keys.length) return '가장 중요하게 고른 것 · ' + top.join(', ');
-  if (keys.every(k => lv[k] === lv[keys[0]])) return '일곱 묶음을 모두 같은 무게로 골랐어요. 한쪽으로 치우치지 않는 균형파예요.';
-  const high = keys.filter(k => lv[k] === 'high').map(k => BUNDLE_NAME[k]).filter(Boolean);
-  return high.length ? '중요하게 고른 것 · ' + high.join(', ') : '';
+  const keys = prioKeys(prio);
+  if (!keys.length) return '';
+  const vals = keys.map(k => heartOf(prio, k));
+  if (vals.every(v => v === vals[0]) && vals[0] > 0) return '일곱 묶음을 모두 같은 무게로 골랐어요. 한쪽으로 치우치지 않는 균형파예요.';
+  const top = topHeartGroups(prio);
+  if (top.length) return '하트를 가장 많이 준 것 · ' + top.join(', ');
+  return '';
 }
 function personalityIntro() {
   const ids = deck.filter(c => c.dom === 2 && c.basis !== '상대' && liked(c.id) && TRAIT[c.id]).map(c => c.id);
@@ -714,7 +732,8 @@ function buildReading() {
   const type = pickType(st);
   READ_MODE = type === TYPES.allLike ? 'allLike' : type === TYPES.allNo ? 'allNo' : '';
   const used = new Set();
-  const lv = g => prio ? Math.max(...g.map(x => LEVEL_RANK[prio.levels[x]] ?? 2)) : 2;
+  const lv = g => prio ? Math.max(0, ...g.map(x => heartOf(prio, x))) : 0;
+  const topH = prio ? maxHearts(prio) : 0;
   const secs = SECTIONS.map((s, i) => ({ s, i, lv: lv(s.groups) })).sort((x, y) => (y.lv - x.lv) || (x.i - y.i));
   let html = '<div class="type"><p class="type-k">당신은</p><p class="type-name" id="typeName">' + esc(type[0]) + '</p>' +
     '<p class="type-tag">' + esc(type[1]) + '</p>';
@@ -723,10 +742,10 @@ function buildReading() {
   html += '<div class="reading"><h3 class="part">Ⅰ. 당신은 이런 사람</h3>';
   const intro = personalityIntro(); if (intro) html += '<p>' + intro + '</p>';
   for (const x of secs) {
-    html += '<h4>' + x.s.name + (x.lv === 3 ? ' <span class="badge">가장 중요</span>' : '') + '</h4><p>' + sectionText(x.s, used) + '</p>';
+    html += '<h4>' + x.s.name + (topH > 0 && x.lv === topH ? ' <span class="badge">가장 중요</span>' : '') + '</h4><p>' + sectionText(x.s, used) + '</p>';
   }
   const it = intimacyText();
-  if (it) html += '<h4>성적 취향' + (prio && prio.levels.intimacy === 'top' ? ' <span class="badge">가장 중요</span>' : '') + '</h4><p>' + it + '</p>';
+  if (it) html += '<h4>성적 취향' + (prio && topH > 0 && heartOf(prio, 'intimacy') === topH ? ' <span class="badge">가장 중요</span>' : '') + '</h4><p>' + it + '</p>';
   html += '<h3 class="part">Ⅱ. 맞아, 나 이래</h3>';
   const pr = probLines();
   if (pr.length) html += '<ul class="prob">' + pr.map(l => '<li>아마 당신은… ' + l + '</li>').join('') + '</ul>';
@@ -887,7 +906,7 @@ deck = EMBEDDED_DECK.cards;
 deck.forEach(c => { byId[c.id] = c; });
 // 우선순위(가중치) 화면이 먼저: 저장된 우선순위가 없으면 카드보다 먼저 보여 줌
 let hasPrio = false;
-try { hasPrio = !!localStorage.getItem('chingu-priority-v2'); } catch (e) { hasPrio = true; }
+try { hasPrio = !!localStorage.getItem('chingu-priority-v3'); } catch (e) { hasPrio = true; }
 if (!hasPrio) { location.replace('priority.html?first=1'); }
 else { load(); renderButtons(); render(); }
 </script>
