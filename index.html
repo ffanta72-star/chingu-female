@@ -301,7 +301,7 @@ function lookNote() {
 
 /* ---------- 결과 리딩: 모든 답 + 우선순위 7묶음으로 만드는 성격·취향 설명 (규칙 기반, 외부 호출 없음) ---------- */
 const PRIO_KEY = 'chingu-priority-v4';
-const BUNDLE_NAME = { intimacy: '성적 취향', values: '가치관·결혼·돈', heart: '성격', style: '연애 스타일',
+const BUNDLE_NAME = { intimacy: '성적 취향', values: '인생관', heart: '성격', style: '연애 스타일',
   life: '생활 습관', look: '외모·첫인상', fun: '취미·인생의 낙' };
 function loadPrio() {
   try { const p = JSON.parse(localStorage.getItem(PRIO_KEY) || 'null'); return (p && p.hearts) ? p : null; } catch (e) { return null; }
