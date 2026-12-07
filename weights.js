@@ -29,7 +29,7 @@
   var BUNDLES = [
     { id: 'intimacy', name: '성적 취향 (19+)', hint: '잠자리·스킨십 취향', domains: [3], adult: true },
     { id: 'values',   name: '가치관·결혼·돈', hint: '결혼, 자녀, 신념, 경제관', domains: [22, 23, 12, 4] },
-    { id: 'heart',    name: '마음·애착',       hint: '애착, 소통, 감정, 다툼', domains: [13, 14, 15, 11, 27, 19] },
+    { id: 'heart',    name: '성격',       hint: '애착, 소통, 감정, 다툼', domains: [13, 14, 15, 11, 27, 19] },
     { id: 'style',    name: '연애 스타일',     hint: '연락, 데이트, 약속, 친구', domains: [7, 5, 17, 20] },
     { id: 'life',     name: '생활 습관',       hint: '술·담배, 생활, 건강, 계획', domains: [24, 16, 21, 25, 8] },
     { id: 'look',     name: '외모·성격',       hint: '첫인상과 성격', domains: [1, 2] },
