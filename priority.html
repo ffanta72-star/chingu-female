@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>무엇이 중요한가요?</title>
+<style>
+:root{--navy:#0b1630;--gold:#d4af6a;--ink:#eef1f8;--mute:#8b97b3;--line:#1e2c50;--track:#243356}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.45 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:430px;margin:0 auto;padding:28px 28px 132px}
+h1{margin:0 0 18px;font-size:22px;font-weight:600;letter-spacing:-.03em;color:#fff}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;row-gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.name{font-weight:500;font-size:16px;min-width:0}
+.lab{font-size:13px;color:var(--gold);text-align:right}
+.dots{grid-column:1/-1;display:flex;justify-content:space-between;max-width:220px}
+.dots button{width:44px;height:32px;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+.dots button i{display:block;width:12px;height:12px;border-radius:50%;border:1.5px solid #5a6a90;background:transparent}
+.dots button.on i{background:var(--gold);border-color:var(--gold)}
+.consent{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.consent span{font-size:13px;color:var(--mute)}
+.off{border:0;background:transparent;color:var(--mute);font:inherit;font-size:12px;padding:0 0 0 8px;cursor:pointer;font-weight:400}
+.sw{width:44px;height:26px;border:0;border-radius:13px;background:var(--track);padding:0;cursor:pointer;position:relative;flex:none}
+.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;display:block;transition:left .15s}
+.sw[aria-checked="true"]{background:var(--gold)}
+.sw[aria-checked="true"] i{left:21px}
+h2{margin:22px 0 10px;font-size:13px;font-weight:500;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid #3a4a70;background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{border-color:var(--gold);background:var(--gold);color:#17120a}
+.chip:disabled{opacity:.35;cursor:not-allowed}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--navy) 28%);padding:18px 28px calc(14px + env(safe-area-inset-bottom))}
+.bottom div{max-width:430px;margin:0 auto}
+.save{width:100%;padding:14px;border:0;border-radius:12px;background:var(--gold);color:#17120a;font:inherit;font-weight:650;font-size:16px;cursor:pointer}
+.saved{color:var(--gold);font-size:13px;text-align:center;margin:6px 0 0;min-height:16px}
+.back{display:inline-block;margin:0 0 14px;color:var(--gold);font-size:14px;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="index.html" class="back" id="back">← 결과로 돌아가기</a>
+  <h1>무엇이 중요한가요?</h1>
+  <div id="bundles"></div>
+  <h2>절대 안 되는 것</h2>
+  <div class="chips" id="abs"></div>
+</div>
+<div class="bottom"><div>
+  <button type="button" class="save" id="save">저장하기</button>
+  <p class="saved" id="saved"></p>
+</div></div>
+<script src="weights.js"></script>
+<script>
+(function(){
+  var W=window.Weights;
+  var DOTS=['none','low','high','top'];
+  var CHIP={child:'자녀',smoking:'흡연',contraception:'피임',marriage:'결혼',religion:'종교',boundary:'관계의 경계'};
+  var S;
+  try{S=W.load()}catch(e){S=W.defaultSettings()}
+  var $=function(id){return document.getElementById(id)};
+  function apply(r){if(!r.error)S=r.settings;render()}
+  function render(){
+    $('bundles').innerHTML='';
+    W.BUNDLES.forEach(function(b){
+      var row=document.createElement('div');row.className='row';row.id='row-'+b.id;
+      var name=document.createElement('span');name.className='name';name.textContent=b.name;
+      row.appendChild(name);
+      if(b.adult&&!S.intimacy_match_consent){
+        var c=document.createElement('div');c.className='consent';
+        var t=document.createElement('span');t.textContent='동의하고 켜기';
+        var sw=document.createElement('button');sw.type='button';sw.className='sw';sw.id='consent';
+        sw.setAttribute('role','switch');sw.setAttribute('aria-checked','false');sw.setAttribute('aria-label','성적 취향 매칭 동의하고 켜기');
+        sw.innerHTML='<i></i>';
+        sw.onclick=function(){apply(W.setConsent(S,true,new Date().toISOString()))};
+        c.appendChild(t);c.appendChild(sw);row.appendChild(c);
+      }else{
+        var lab=document.createElement('span');lab.className='lab';lab.id='lab-'+b.id;
+        lab.textContent=W.LEVEL_LABEL[S.levels[b.id]];
+        var dots=document.createElement('div');dots.className='dots';
+        DOTS.forEach(function(id){
+          var x=document.createElement('button');x.type='button';
+          x.setAttribute('data-bundle',b.id);x.setAttribute('data-level',id);
+          x.setAttribute('aria-label',W.LEVEL_LABEL[id]);
+          x.className=S.levels[b.id]===id?'on':'';x.innerHTML='<i></i>';
+          x.onclick=function(){apply(W.setLevel(S,b.id,id))};
+          dots.appendChild(x);
+        });
+        if(b.adult){
+          var off=document.createElement('button');off.type='button';off.className='off';off.id='consent';
+          off.textContent='동의 끄기';off.setAttribute('aria-label','성적 취향 매칭 동의 끄기');
+          off.onclick=function(){apply(W.setConsent(S,false));$('saved').textContent='';};
+          name.appendChild(off);
+        }
+        row.appendChild(lab);row.appendChild(dots);
+      }
+      $('bundles').appendChild(row);
+    });
+    $('abs').innerHTML='';
+    W.DEALBREAKERS.forEach(function(d){
+      var off=d.adult&&!S.intimacy_match_consent;
+      var on=S.absolute_dealbreakers.indexOf(d.id)>=0;
+      var x=document.createElement('button');x.type='button';
+      x.className='chip'+(on?' on':'');x.id='chip-'+d.id;x.setAttribute('data-id',d.id);
+      x.textContent=CHIP[d.id];x.disabled=off;
+      x.onclick=function(){if(!x.disabled)apply(W.setAbsolute(S,d.id,!on))};
+      $('abs').appendChild(x);
+    });
+  }
+  $('save').onclick=function(){
+    try{W.save(S);$('saved').textContent='저장했어요.'}
+    catch(e){$('saved').textContent='저장하지 못했어요.'}
+  };
+  render();
+})();
+</script>
+</body>
+</html>
