@@ -32,7 +32,7 @@
     { id: 'heart',    name: '성격',       hint: '애착, 소통, 감정, 다툼', domains: [13, 14, 15, 11, 27, 19] },
     { id: 'style',    name: '연애 스타일',     hint: '연락, 데이트, 약속, 친구', domains: [7, 5, 17, 20] },
     { id: 'life',     name: '생활 습관',       hint: '술·담배, 생활, 건강, 계획', domains: [24, 16, 21, 25, 8] },
-    { id: 'look',     name: '외모·성격',       hint: '첫인상과 성격', domains: [1, 2] },
+    { id: 'look',     name: '외모·첫인상',       hint: '첫인상과 성격', domains: [1, 2] },
     { id: 'fun',      name: '취미·인생의 낙',     hint: '취미, 모험, 유머, 데이트 장소', domains: [10, 26, 6, 18, 9] }
   ];
   var BUNDLE_IDS = BUNDLES.map(function (b) { return b.id; });
