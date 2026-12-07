@@ -27,7 +27,7 @@
   Object.keys(DOMAINS).forEach(function (k) { BASE[k] = DOMAINS[k][1]; NAME[k] = DOMAINS[k][0]; });
 
   var BUNDLES = [
-    { id: 'intimacy', name: '성적 취향 (19+)', hint: '잠자리·스킨십 취향', domains: [3], adult: true },
+    { id: 'intimacy', name: '성적 취향', hint: '잠자리·스킨십 취향', domains: [3] },
     { id: 'values',   name: '인생관', hint: '결혼, 자녀, 신념, 경제관', domains: [22, 23, 12, 4] },
     { id: 'heart',    name: '성격',       hint: '애착, 소통, 감정, 다툼', domains: [13, 14, 15, 11, 27, 19] },
     { id: 'style',    name: '연애 스타일',     hint: '연락, 데이트, 약속, 친구', domains: [7, 5, 17, 20] },
@@ -49,11 +49,9 @@
     var h = {}; BUNDLE_IDS.forEach(function (id) { h[id] = 0; }); return h;
   }
   function defaultSettings() {
-    return { version: SCHEMA_VERSION, hearts: defaultHearts(),
-             intimacy_match_consent: false, updated_at: null };
+    return { version: SCHEMA_VERSION, hearts: defaultHearts(), updated_at: null };
   }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function consentOn(s, ctx) { return !!(s && s.intimacy_match_consent) && !(ctx && ctx.adultVerified === false); }
   function heartsSum(s) {
     return BUNDLE_IDS.reduce(function (a, id) { return a + (s && s.hearts ? (s.hearts[id] || 0) : 0); }, 0);
   }
@@ -61,8 +59,7 @@
   function isComplete(s) { return validate(s).ok && heartsSum(s) === HEARTS_TOTAL; }
   function isInt(n) { return typeof n === 'number' && isFinite(n) && Math.floor(n) === n; }
   function clean(s) {
-    return { version: SCHEMA_VERSION, hearts: clone(s.hearts),
-             intimacy_match_consent: !!s.intimacy_match_consent, updated_at: s.updated_at || null };
+    return { version: SCHEMA_VERSION, hearts: clone(s.hearts), updated_at: s.updated_at || null };
   }
 
   function validate(s) {
@@ -73,8 +70,6 @@
       if (!isInt(n) || n < 0 || n > HEARTS_TOTAL) errors.push('하트 값 오류: ' + id);
     });
     if (s && s.hearts && heartsSum(s) > HEARTS_TOTAL) errors.push('하트는 모두 합쳐 20개를 넘을 수 없습니다');
-    if (s && !s.intimacy_match_consent && s.hearts && s.hearts.intimacy)
-      errors.push('성적 취향 동의 없이 성적 취향에 하트를 줄 수 없습니다');
     return { ok: errors.length === 0, errors: errors };
   }
 
@@ -82,18 +77,12 @@
     if (!isInt(n) || n < 0 || n > HEARTS_TOTAL) return { settings: s, error: '하트는 0~20개만 줄 수 있어요' };
     var b = BUNDLES.filter(function (x) { return x.id === bundleId; })[0];
     if (!b) return { settings: s, error: '알 수 없는 묶음' };
-    if (b.adult && !s.intimacy_match_consent) return { settings: s, error: '성적 취향 매칭에 동의해야 하트를 줄 수 있어요' };
     var cur = s.hearts[bundleId] || 0;
     if (heartsSum(s) - cur + n > HEARTS_TOTAL) return { settings: s, error: '하트가 부족해요' };
     var next = clone(s); next.hearts[bundleId] = n; return { settings: next, error: null };
   }
   function addHeart(s, bundleId) { return setHearts(s, bundleId, (s.hearts[bundleId] || 0) + 1); }
   function removeHeart(s, bundleId) { return setHearts(s, bundleId, Math.max(0, (s.hearts[bundleId] || 0) - 1)); }
-  function setConsent(s, on) {
-    var n = clone(s); n.intimacy_match_consent = !!on;
-    if (!on) n.hearts.intimacy = 0;
-    return { settings: n, error: null };
-  }
   function resetHearts(s) {
     var n = clone(s); n.hearts = defaultHearts(); return { settings: n, error: null };
   }
@@ -101,17 +90,15 @@
   function computeWeights(s, ctx) {
     var v = validate(s);
     if (!v.ok) throw new Error('설정 오류: ' + v.errors.join(', '));
-    var consent = consentOn(s, ctx);
     var w = {}, shares = {};
     BUNDLES.forEach(function (b) {
-      var h = (b.adult && !consent) ? 0 : (s.hearts[b.id] || 0);
+      var h = s.hearts[b.id] || 0;
       var share = h / HEARTS_TOTAL;
       shares[b.id] = share;
       var part = (TOTAL * share) / b.domains.length;
       b.domains.forEach(function (id) { w[id] = part; });
     });
-    return { weights: w, shares: shares, consent: consent,
-             complete: heartsSum(s) === HEARTS_TOTAL && !(s.hearts.intimacy && !consent) };
+    return { weights: w, shares: shares, complete: heartsSum(s) === HEARTS_TOTAL };
   }
 
   function directionScore(D, weights, opt) {
@@ -137,9 +124,7 @@
   }
   function mutualScore(sA, sB, DAB, DBA, conflicts, opt) {
     var wa = computeWeights(sA), wb = computeWeights(sB);
-    var both = wa.consent && wb.consent;
-    function gate(D) { var o = {}; for (var k in D) o[k] = D[k]; if (!both) o[INTIMACY_DOMAIN] = null; return o; }
-    var a2b = directionScore(gate(DAB), wa.weights, opt), b2a = directionScore(gate(DBA), wb.weights, opt);
+    var a2b = directionScore(DAB, wa.weights, opt), b2a = directionScore(DBA, wb.weights, opt);
     var db = dealbreakerResult(conflicts || []);
     var h = harmonic(a2b, b2a);
     return { aToB: a2b, bToA: b2a, harmonic: h, penalty: db.penalty, excluded: false, excludedBy: [],
@@ -185,7 +170,7 @@
     if (!isV2(v2)) return null;
     var consent = !!v2.intimacy_match_consent;
     return { version: SCHEMA_VERSION, hearts: heartsFromLevels(v2.levels, consent),
-             intimacy_match_consent: consent, updated_at: null, migratedFrom: 2 };
+             updated_at: null, migratedFrom: 2 };
   }
   function migrateFromV3(v3) {
     if (!isV3(v3)) return null;
@@ -196,7 +181,7 @@
       if (!consent && id === 'intimacy') n = 0;
       h[id] = Math.min(HEARTS_TOTAL, n * 2);
     });
-    return { version: SCHEMA_VERSION, hearts: h, intimacy_match_consent: consent,
+    return { version: SCHEMA_VERSION, hearts: h,
              updated_at: null, migratedFrom: 3 };
   }
 
@@ -240,7 +225,7 @@
 
   var SAMPLE_PROFILES = {"seen2":[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27],"units":{"2":15,"22":8,"23":8,"7":13,"5":15,"13":13,"14":8,"15":8,"11":10,"17":5,"4":17,"6":5,"8":4,"9":8,"10":7,"12":10,"16":4,"18":4,"19":4,"20":3,"21":8,"24":6,"25":3,"26":8,"27":3,"3":62},"partners":{"P1":{"name":"성적 취향만 잘 맞는 상대","N":195,"DF":{"1":null,"2":0.159,"3":0.503,"4":0.149,"5":0.111,"6":0.119,"7":0.137,"8":0.088,"9":0.13,"10":0.119,"11":0.1,"12":0.138,"13":0.098,"14":0.146,"15":0.093,"16":0.145,"17":0.09,"18":0.094,"19":0.124,"20":0.091,"21":0.141,"22":0.171,"23":0.173,"24":0.17,"25":0.081,"26":0.161,"27":0.104},"DM":{"1":null,"2":0.159,"3":0.503,"4":0.149,"5":0.111,"6":0.119,"7":0.137,"8":0.088,"9":0.13,"10":0.119,"11":0.1,"12":0.138,"13":0.078,"14":0.134,"15":0.093,"16":0.145,"17":0.09,"18":0.094,"19":0.124,"20":0.091,"21":0.141,"22":0.171,"23":0.173,"24":0.173,"25":0.081,"26":0.161,"27":0.104}},"P2":{"name":"가치·결혼이 잘 맞고 성적 취향은 어긋나는 상대","N":194,"DF":{"1":null,"2":0.26,"3":0.032,"4":0.274,"5":0.227,"6":0.255,"7":0.175,"8":0.125,"9":0.311,"10":0.25,"11":0.243,"12":0.382,"13":0.187,"14":0.232,"15":0.221,"16":0.254,"17":0.171,"18":0.239,"19":0.25,"20":0.22,"21":0.282,"22":0.443,"23":0.452,"24":0.248,"25":0.185,"26":0.314,"27":0.239},"DM":{"1":null,"2":0.26,"3":0.032,"4":0.274,"5":0.227,"6":0.255,"7":0.175,"8":0.125,"9":0.311,"10":0.25,"11":0.243,"12":0.382,"13":0.18,"14":0.229,"15":0.221,"16":0.254,"17":0.171,"18":0.239,"19":0.25,"20":0.22,"21":0.282,"22":0.443,"23":0.452,"24":0.296,"25":0.185,"26":0.314,"27":0.239}},"P3":{"name":"고르게 잘 맞지만 흡연 조건이 부딪히는 상대","N":195,"DF":{"1":null,"2":0.298,"3":0.419,"4":0.307,"5":0.228,"6":0.307,"7":0.207,"8":0.145,"9":0.356,"10":0.296,"11":0.262,"12":0.311,"13":0.199,"14":0.28,"15":0.242,"16":0.315,"17":0.194,"18":0.299,"19":0.283,"20":0.242,"21":0.301,"22":0.378,"23":0.332,"24":0.266,"25":0.21,"26":0.36,"27":0.275},"DM":{"1":null,"2":0.298,"3":0.419,"4":0.307,"5":0.228,"6":0.307,"7":0.207,"8":0.145,"9":0.356,"10":0.296,"11":0.262,"12":0.311,"13":0.19,"14":0.286,"15":0.242,"16":0.315,"17":0.194,"18":0.299,"19":0.283,"20":0.242,"21":0.301,"22":0.378,"23":0.332,"24":0.33,"25":0.21,"26":0.36,"27":0.275}}}};
   function sampleHearts(plan) {
-    var s = setConsent(defaultSettings(), true).settings;
+    var s = defaultSettings();
     BUNDLE_IDS.forEach(function (id) { s = setHearts(s, id, plan[id] || 0).settings; });
     return s;
   }
@@ -263,7 +248,7 @@
     defaultSettings: defaultSettings, defaultHearts: defaultHearts, validate: validate, isComplete: isComplete,
     heartsSum: heartsSum, remaining: remaining,
     setHearts: setHearts, addHeart: addHeart, removeHeart: removeHeart,
-    setConsent: setConsent, resetHearts: resetHearts,
+    resetHearts: resetHearts,
     computeWeights: computeWeights,
     migrateFromV2: migrateFromV2, migrateFromV3: migrateFromV3, heartsFromLevels: heartsFromLevels,
     isV2: isV2, isV3: isV3,

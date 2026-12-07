@@ -39,13 +39,6 @@ h1{margin:0 0 6px;font-size:22px;font-weight:600;letter-spacing:-.03em;color:#ff
   opacity:.42}
 .strip button.slot.on{color:var(--gold)}
 .strip button.slot.on i{opacity:1}
-.consent{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
-.consent span{font-size:13px;color:var(--mute)}
-.off{border:0;background:transparent;color:var(--mute);font:inherit;font-size:12px;padding:0 0 0 8px;cursor:pointer;font-weight:400}
-.sw{width:44px;height:26px;border:0;border-radius:13px;background:var(--track);padding:0;cursor:pointer;position:relative;flex:none}
-.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;display:block;transition:left .15s}
-.sw[aria-checked="true"]{background:var(--gold)}
-.sw[aria-checked="true"] i{left:21px}
 .bottom{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--navy) 28%);padding:18px 22px calc(14px + env(safe-area-inset-bottom))}
 .bottom div{max-width:430px;margin:0 auto}
 .save{width:100%;padding:14px;border:0;border-radius:12px;background:var(--gold);color:#17120a;font:inherit;font-weight:650;font-size:16px;cursor:pointer;min-height:52px}
@@ -108,53 +101,36 @@ h1{margin:0 0 6px;font-size:22px;font-weight:600;letter-spacing:-.03em;color:#ff
       var top=document.createElement('div'); top.className='row-top';
       var name=document.createElement('span'); name.className='name'; name.textContent=b.name;
       top.appendChild(name);
-      if(b.adult&&!S.intimacy_match_consent){
-        var c=document.createElement('div'); c.className='consent';
-        var t=document.createElement('span'); t.textContent='동의하고 켜기';
-        var sw=document.createElement('button'); sw.type='button'; sw.className='sw'; sw.id='consent';
-        sw.setAttribute('role','switch'); sw.setAttribute('aria-checked','false'); sw.setAttribute('aria-label','성적 취향 매칭 동의하고 켜기');
-        sw.innerHTML='<i></i>';
-        sw.onclick=function(){apply(W.setConsent(S,true))};
-        c.appendChild(t); c.appendChild(sw);
-        row.appendChild(top); row.appendChild(c);
-      }else{
-        var n=S.hearts[b.id]||0;
-        var pct=document.createElement('span'); pct.className='pct'; pct.id='pct-'+b.id;
-        pct.textContent=n+'개 · '+(n*5)+'%';
-        top.appendChild(pct);
-        if(b.adult){
-          var off=document.createElement('button'); off.type='button'; off.className='off'; off.id='consent';
-          off.textContent='동의 끄기'; off.setAttribute('aria-label','성적 취향 매칭 동의 끄기');
-          off.onclick=function(){apply(W.setConsent(S,false)); $('saved').textContent='';};
-          name.appendChild(off);
-        }
-        var ctrl=document.createElement('div'); ctrl.className='ctrl';
-        var minus=document.createElement('button'); minus.type='button'; minus.className='step minus';
-        minus.setAttribute('data-minus',b.id); minus.setAttribute('aria-label',b.name+' 하트 하나 빼기');
-        minus.textContent='−'; minus.disabled=!n;
-        minus.onclick=function(){apply(W.removeHeart(S,b.id))};
-        var strip=document.createElement('div'); strip.className='strip'; strip.setAttribute('data-bundle',b.id);
-        for(var i=0;i<20;i++){
-          var x=document.createElement('button'); x.type='button';
-          x.className='slot'+(i<n?' on':'');
-          x.setAttribute('data-bundle',b.id); x.setAttribute('data-i',String(i));
-          x.setAttribute('aria-label', b.name+' 하트 '+(i+1));
-          x.innerHTML='<i></i>';
-          (function(filled){
-            x.onclick=function(){
-              if(filled) apply(W.removeHeart(S,b.id));
-              else apply(W.addHeart(S,b.id), true);
-            };
-          })(i<n);
-          strip.appendChild(x);
-        }
-        var plus=document.createElement('button'); plus.type='button'; plus.className='step plus';
-        plus.setAttribute('data-plus',b.id); plus.setAttribute('aria-label',b.name+' 하트 하나 더하기');
-        plus.textContent='+'; plus.disabled=left<=0||n>=20;
-        plus.onclick=function(){apply(W.addHeart(S,b.id), true)};
-        ctrl.appendChild(minus); ctrl.appendChild(strip); ctrl.appendChild(plus);
-        row.appendChild(top); row.appendChild(ctrl);
+      var n=S.hearts[b.id]||0;
+      var pct=document.createElement('span'); pct.className='pct'; pct.id='pct-'+b.id;
+      pct.textContent=n+'개 · '+(n*5)+'%';
+      top.appendChild(pct);
+      var ctrl=document.createElement('div'); ctrl.className='ctrl';
+      var minus=document.createElement('button'); minus.type='button'; minus.className='step minus';
+      minus.setAttribute('data-minus',b.id); minus.setAttribute('aria-label',b.name+' 하트 하나 빼기');
+      minus.textContent='−'; minus.disabled=!n;
+      minus.onclick=function(){apply(W.removeHeart(S,b.id))};
+      var strip=document.createElement('div'); strip.className='strip'; strip.setAttribute('data-bundle',b.id);
+      for(var i=0;i<20;i++){
+        var x=document.createElement('button'); x.type='button';
+        x.className='slot'+(i<n?' on':'');
+        x.setAttribute('data-bundle',b.id); x.setAttribute('data-i',String(i));
+        x.setAttribute('aria-label', b.name+' 하트 '+(i+1));
+        x.innerHTML='<i></i>';
+        (function(filled){
+          x.onclick=function(){
+            if(filled) apply(W.removeHeart(S,b.id));
+            else apply(W.addHeart(S,b.id), true);
+          };
+        })(i<n);
+        strip.appendChild(x);
       }
+      var plus=document.createElement('button'); plus.type='button'; plus.className='step plus';
+      plus.setAttribute('data-plus',b.id); plus.setAttribute('aria-label',b.name+' 하트 하나 더하기');
+      plus.textContent='+'; plus.disabled=left<=0||n>=20;
+      plus.onclick=function(){apply(W.addHeart(S,b.id), true)};
+      ctrl.appendChild(minus); ctrl.appendChild(strip); ctrl.appendChild(plus);
+      row.appendChild(top); row.appendChild(ctrl);
       $('bundles').appendChild(row);
     });
     $('save').disabled=!W.isComplete(S);

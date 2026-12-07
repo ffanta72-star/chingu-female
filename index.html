@@ -78,7 +78,7 @@ const CHAPTERS = {
   2: { name: '삶의 약속', sym: '먼 길의 지도를 펼쳤습니다. 함께 갈 방향은 작은 약속에서 시작됩니다.' },
   3: { name: '연애의 온도', sym: '두 사람 사이의 온도를 재었습니다. 따뜻함의 모양은 사람마다 다릅니다.' },
   4: { name: '나의 하루', sym: '하루의 결을 펼쳤습니다. 함께 보낼 평범한 날이 가장 오래 남습니다.' },
-  5: { name: '성적 취향 (19+)', sym: '가장 안쪽의 카드까지 닿았습니다. 원하는 온도를 아는 것은 서로를 지키는 일입니다.' },
+  5: { name: '성적 취향', sym: '가장 안쪽의 카드까지 닿았습니다. 원하는 온도를 아는 것은 서로를 지키는 일입니다.' },
 };
 const DOM_NAME = {
   1: '외모', 2: '성격', 3: '친밀감', 4: '자원', 5: '애정과 거리', 6: '개방성', 7: '연애 방식', 8: '계획과 충동',
@@ -270,7 +270,7 @@ function selfPart(cards) {
   return '카드들이 아직 한 방향을 가리키지 않습니다. 좋아하는 장면이 또렷하지 않은 것도 하나의 결입니다.';
 }
 function closePart() {
-  if (S.adult === false || !deck.some(c => c.dom === 3 && ans(c.id))) {
+  if (!deck.some(c => c.dom === 3 && ans(c.id))) {
     return '성적 취향 카드는 아직 덮여 있습니다. 열리지 않은 카드는 다름이 아니라 아직 모르는 자리입니다.';
   }
   const close = pickTitles(deck.filter(c => c.dom === 3), s => s === 2, 3);
@@ -307,8 +307,7 @@ function loadPrio() {
   try { const p = JSON.parse(localStorage.getItem(PRIO_KEY) || 'null'); return (p && p.hearts) ? p : null; } catch (e) { return null; }
 }
 function prioKeys(prio) {
-  const h = (prio && prio.hearts) || {};
-  return Object.keys(h).filter(k => k !== 'intimacy' || prio.intimacy_match_consent);
+  return Object.keys((prio && prio.hearts) || {});
 }
 function heartOf(prio, id) { return (prio && prio.hearts && prio.hearts[id]) || 0; }
 function topHeartGroups(prio) {
@@ -633,7 +632,7 @@ function sectionText(sec, usedTitles) {
 }
 function intimacyText() {
   const cards = deck.filter(c => c.dom === 3);
-  if (S.adult !== true || !cards.some(c => ans(c.id))) return null;
+  if (!cards.some(c => ans(c.id))) return '이 영역의 카드는 아직 펼치지 않았어요.';
   const out = [];
   const pace = liked('f-slow') ? '천천히, 오래 머무는 온도' : liked('f-fast') ? '불꽃처럼 빠른 온도' : null;
   const care = ['f-aftercare-get', 'f-aftercare-give', 'f-talk-check', 'f-safeword', 'f-romance', 'f-center'].filter(liked);
@@ -742,7 +741,7 @@ function buildReading() {
     html += '<h4>' + x.s.name + (topH > 0 && x.lv === topH ? ' <span class="badge">가장 중요</span>' : '') + '</h4><p>' + sectionText(x.s, used) + '</p>';
   }
   const it = intimacyText();
-  if (it) html += '<h4>성적 취향' + (prio && topH > 0 && heartOf(prio, 'intimacy') === topH ? ' <span class="badge">가장 중요</span>' : '') + '</h4><p>' + it + '</p>';
+  html += '<h4>성적 취향' + (prio && topH > 0 && heartOf(prio, 'intimacy') === topH ? ' <span class="badge">가장 중요</span>' : '') + '</h4><p>' + it + '</p>';
   html += '<h3 class="part">Ⅱ. 맞아, 나 이래</h3>';
   const pr = probLines();
   if (pr.length) html += '<ul class="prob">' + pr.map(l => '<li>아마 당신은… ' + l + '</li>').join('') + '</ul>';
@@ -789,9 +788,9 @@ function chapterReading(ch) {
 }
 function render() {
   setHeader();
+  if (S.phase === 'adult') { S.chapter = 5; S.phase = 'cards'; save(); }
   if (S.phase === 'end') return renderEnd();
   if (S.phase === 'break') return renderBreak();
-  if (S.phase === 'adult') return renderAdult();
   if (S.phase === 'rest13') return renderRest13();
   const c = nextCard(S.chapter);
   if (!c) { S.phase = 'break'; save(); return render(); }
@@ -826,31 +825,17 @@ function renderBreak() {
   }
   html += '<div class="btns">';
   if (S.fromEnd) html += '<button class="btn primary" id="toEnd">결과 보기</button>';
-  else html += '<button class="btn primary" id="next">' + (ch < 4 ? (ch + 1) + '장 · ' + CHAPTERS[ch + 1].name + '으로' : (ch === 4 ? '5장 · 성적 취향 (19+) 안내 보기' : '결과 보기')) + '</button>';
+  else html += '<button class="btn primary" id="next">' + (ch < 5 ? (ch + 1) + '장 · ' + CHAPTERS[ch + 1].name + '으로' : '결과 보기') + '</button>';
   if (more && !S.expanded[ch]) html += '<button class="btn" id="expand">이 장 더 펼치기 (' + more + '장)</button>';
-  if (ch === 4 && !S.fromEnd) html += '<button class="btn" id="skipEnd">여기서 결과 보기</button>';
   html += '</div>';
   panel(html);
   if ($('toEnd')) $('toEnd').onclick = () => { S.fromEnd = false; S.phase = 'end'; save(); render(); };
   if ($('next')) $('next').onclick = () => {
-    if (ch < 4) { S.chapter = ch + 1; S.phase = 'cards'; }
-    else if (ch === 4) { S.phase = 'adult'; }
+    if (ch < 5) { S.chapter = ch + 1; S.phase = 'cards'; }
     else { S.phase = 'end'; }
     S.undo = null; save(); render();
   };
   if ($('expand')) $('expand').onclick = () => { S.expanded[ch] = true; S.phase = 'cards'; S.undo = null; save(); render(); };
-  if ($('skipEnd')) $('skipEnd').onclick = () => { S.adult = false; S.phase = 'end'; save(); render(); };
-}
-function renderAdult() {
-  S.chapter = 5; setHeader();
-  panel('<h2>5장 · 성적 취향 <span class="badge">19+</span></h2>' +
-    '<p class="sym">이 장은 만 19세 이상 성인을 위한 친밀함의 카드입니다.</p>' +
-    '<p class="note">모든 장면은 서로 합의한 20~30대 성인 두 사람입니다. 노출이나 성행위 묘사는 없고, 분위기와 취향만 그림으로 묻습니다. ' +
-    '답은 이 브라우저에만 저장되고, 원하지 않으면 건너뛰어도 결과를 받을 수 있습니다.</p>' +
-    '<div class="btns"><button class="btn primary" id="adultYes">만 19세 이상이며 계속하기</button>' +
-    '<button class="btn" id="adultNo">건너뛰고 결과 보기</button></div>');
-  $('adultYes').onclick = () => { S.adult = true; S.chapter = 5; S.phase = 'cards'; save(); render(); };
-  $('adultNo').onclick = () => { S.adult = false; S.chapter = 4; S.phase = 'end'; save(); render(); };
 }
 function renderEnd() {
   $('chap').textContent = '결과';
@@ -858,16 +843,16 @@ function renderEnd() {
   let html = '<h2>당신의 카드</h2>' + buildReading() + lookNote() +
     '<p class="cta" id="cta">당신이 바라는 짝을 찾아줄게요.<br>앱을 다운받으세요.</p>' +
     '<div class="btns">';
-  const chs = [1, 2, 3, 4, 5].filter(ch => remainingExpand(ch) && !S.expanded[ch] && (ch < 5 || S.adult));
+  const chs = [1, 2, 3, 4, 5].filter(ch => remainingExpand(ch) && !S.expanded[ch]);
   for (const ch of chs) html += '<button class="btn" data-more="' + ch + '">' + ch + '장 · ' + esc(CHAPTERS[ch].name) + ' 더 펼치기 (' + remainingExpand(ch) + '장)</button>';
-  if (S.adult === false) html += '<button class="btn" id="openAdult">5장 · 성적 취향 (19+) 펼치기</button>';
+  if (nextCard(5)) html += '<button class="btn" id="goCh5">5장 · 성적 취향 이어하기</button>';
   html += '<a class="btn sub" id="prio" href="priority.html">우선순위 다시 정하기</a>';
   html += '<button class="btn sub" id="restart">처음부터 다시</button></div>';
   panel(html);
   document.querySelectorAll('[data-more]').forEach(b => b.onclick = () => {
     const ch = Number(b.dataset.more); S.expanded[ch] = true; S.fromEnd = true; S.chapter = ch; S.phase = 'cards'; save(); render();
   });
-  if ($('openAdult')) $('openAdult').onclick = () => { S.fromEnd = true; S.phase = 'adult'; save(); render(); };
+  if ($('goCh5')) $('goCh5').onclick = () => { S.fromEnd = true; S.chapter = 5; S.phase = 'cards'; save(); render(); };
   $('restart').onclick = () => {
     if (!confirm('답을 모두 지우고 처음부터 다시 할까요?')) return;
     S = fresh(); save(); render();
